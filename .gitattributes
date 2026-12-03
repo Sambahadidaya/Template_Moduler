@@ -1,0 +1,4 @@
+# Multi-Repo Product Isolation Rules (see docs/runbooks/github-multi-business-guide.md)
+src/core/** merge=ours
+capacitor.config.json merge=ours
+vercel.json merge=ours

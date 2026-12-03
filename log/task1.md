@@ -1,0 +1,1 @@
+saya baru saja sudah setup project ini dan project ini bener bener kosong, jadi tugas kamu isilah dan kerjakan project ini dengan panduannya ada pada file AGENTS.md dan architecture_blueprint_webmoduler1.md dan berbagai file md yang ada di docs/architecture/ dan docs/runbooks/ dan docs/security/

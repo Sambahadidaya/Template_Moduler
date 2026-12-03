@@ -1,0 +1,12 @@
+.themeRoot {
+  background-color: var(--color-canvas);
+  color: var(--color-text-primary);
+  min-height: 100vh;
+  transition: background-color 160ms ease, color 160ms ease;
+}
+
+.surfaceCard {
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border-subtle);
+  color: var(--color-text-primary);
+}

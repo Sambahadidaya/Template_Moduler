@@ -1,7 +1,15 @@
 {
   "compilerOptions": {
+    "baseUrl": ".",
     "paths": {
-      "@/*": ["./src/*"]
+      "@/*": ["./src/*"],
+      "@core/*": ["./src/core/*"],
+      "@modules/*": ["./src/modules/*"],
+      "@ui/*": ["./src/ui/*"],
+      "@security/*": ["./src/security/*"],
+      "@db/*": ["./src/db/*"],
+      "@watermelon/*": ["./src/watermelon/*"]
     }
-  }
+  },
+  "exclude": ["node_modules", ".next", "out", "build", "android"]
 }

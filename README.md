@@ -1,36 +1,31 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).
+# WebModuler1 — Sistem Keuangan, Akuntansi Multi-Entry & Formulir Dinamis
 
-## Getting Started
+Aplikasi **Modular Monolith** berbasis **Next.js 16 (JavaScript ES6)**, **Offline-First** (WatermelonDB + Supabase Cloud), **Desktop-First Responsive**, siap di-deploy ke **Vercel Serverless**, dirancang sebagai **Master Template Multi-Bisnis**, serta dapat diinstal sebagai **PWA** maupun **Android APK (Capacitor)**.
 
-First, run the development server:
+## Fitur Utama
+1. **Modul Formulir Publik (`form`):**
+   - **Form Builder ala Google Forms:** Sticky bar publikasi + judul + custom slug, kartu pertanyaan dinamis (`text`, `textarea`, `radio` pilihan ganda, `checkbox`, `select`, `linear_scale`, `date`, `number`, `email`, `members` repeater), pemisah halaman **`section`**, naik/turun posisi, duplikat, hapus, dan menu titik tiga untuk deskripsi opsional.
+   - **Banner Header Crop & Halaman Tema Publik Global (`/form/theme`):** Upload & crop rasio gambar header di tiap formulir, halaman khusus **`/form/theme`** untuk mengatur latar seluruh formulir publik `/f/[slug]` (warna solid, gradasi + sudut derajat, gambar latar WebP, elemen blob, pola garis/kotak-kotak), serta tombol **Light / Dark Mode** bagi responden.
+   - **Pengaturan Fleksibel & Siklus Hidup Form:** Opsi aktif/nonaktif input Qty, wajib/opsional upload bukti transfer, pengaturan diskon (persentase/nominal, mode akuntansi riil vs marketing), fitur **Nonaktifkan Formulir** (menutup akses publik) maupun **Hapus Permanen Berantai**.
+   - **Analitik Grafik Responden (`/form/responses/[id]`):** Filter per formulir di `/form/responses/all` serta 2 mode tampilan responden spesifik: Tabel Responden dan Dashboard Grafik/Rekap per pertanyaan.
+2. **Modul Keuangan (`finance`):**
+   - Pencatatan arus kas manual & antrean verifikasi bukti pembayaran atomik (`pending -> valid`).
+   - **Pratinjau Bukti Transfer & Lampiran Ekspor:** Lihat bukti bayar langsung di `/form/responses/*`, `/finance/pending`, `/finance/transactions`, `/finance/documents`, maupun `/accounting/journal`, serta kolom & halaman tautan lampiran otomatis pada cetak **PDF & Excel**.
+   - Pusat cetak Kwitansi & Invoice bersegel QR HMAC-SHA256 dengan pratinjau PDF `Blob` tanpa blokir CSP.
+3. **Modul Akuntansi (`accounting`):**
+   - **Master Metode Pembayaran (`/accounting/payment-methods`):** Atur rekening bank (mis. SeaBank, BCA — bisa disalin responden), nomor E-Wallet (DANA, OVO), upload kode **QRIS** (bisa diunduh responden), atau **Tunai / Cash** yang tetap terhubung ke Bagan Akun (COA).
+   - **Multi-Entry & Jurnal Diskon Otomatis:** Mendukung mode **Double-Entry**, **Triple-Entry**, dan **Fourple-Entry**, pemisahan Jurnal Umum, Penyesuaian, dan Koreksi, serta pencatatan otomatis akun Potongan/Diskon saat verifikasi pembayaran berdiskon.
+   - **Cetak PDF & Excel Multi-Tabel** yang menyesuaikan struktur halaman layar serta cetak terpisah per Laporan Keuangan (Laba Rugi, Posisi Keuangan, Arus Kas).
+4. **Penghapusan Berantai Ter-Audit:**
+   - Hapus Formulir, Responden, Transaksi Finance, atau Jurnal Akuntansi secara kaskade dilengkapi pop-up peringatan rincian halaman terdampak dan rekaman snapshot di Audit Log.
+5. **Modul Pengaturan & Keamanan (`setting`):**
+   - **Manajemen Akun Admin & RBAC (`/setting/admins`)**, **Desainer Template Kwitansi/Invoice (`/setting/template-designer`)**, **Penomoran & Reset Sequence (`/setting/sequences`)**, **Audit Log & Retensi (`/setting/audit`)**, serta **Notifikasi Gmail & Rekapan Google Apps Script (`/setting/notifications`)**.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
-
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
-
-You can start editing the page by modifying `app/page.js`. The page auto-updates as you edit the file.
-
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Dokumentasi Penting
+- **Pola Halaman Modul (`modules/*/pages/`) & Thin Wrapper `src/app/`:** [docs/architecture/module-pages-pattern.md](./docs/architecture/module-pages-pattern.md)
+- **Panduan Pemakaian GitHub Multi-Bisnis (`upstream` Template & `origin` Bisnis):** [docs/runbooks/github-multi-business-guide.md](./docs/runbooks/github-multi-business-guide.md)
+- Isolasi Multi-Repo & `.gitattributes`: [docs/runbooks/multi-repo-upstream-sync.md](./docs/runbooks/multi-repo-upstream-sync.md)
+- Arsitektur & ERD (`001`–`013`): `docs/architecture/` (`adr-001` s/d `adr-004`, `module-pages-pattern.md`, `erd-finance-accounting.md`)
+- Keamanan & Matriks RLS: `docs/security/` (`threat-model.md`, `rls-policy-matrix.md`)
+- Panduan Setup Gmail & Google Apps Script: [docs/runbooks/gas-gmail-setup.md](./docs/runbooks/gas-gmail-setup.md)
+- Panduan Deploy Vercel & Urutan SQL (`001`–`013` + `coa_standard.sql`): [docs/runbooks/vercel-serverless-deploy.md](./docs/runbooks/vercel-serverless-deploy.md)

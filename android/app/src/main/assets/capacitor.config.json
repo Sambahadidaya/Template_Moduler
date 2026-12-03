@@ -1,0 +1,10 @@
+{
+  "appId": "com.webmoduler1.app",
+  "appName": "WebModuler1",
+  "webDir": "public",
+  "server": {
+    "url": "https://webmoduler1.vercel.app",
+    "cleartext": false,
+    "androidScheme": "https"
+  }
+}
