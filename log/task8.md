@@ -1,0 +1,3 @@
+saya ingin membuat modules baru yaitu modules qrcode, yg halamannya terdiri dari dashboard qrcode,terus buat qrcode, terus design qrcode.
+untuk halaman dashboard qrcode itu seperti dashboard lainnya.
+untuk halaman buat qrcode itu isinya ada tabel riwayat qrcode yg terdiri dari kolom no,nama qr,isi qr,tanggal buat, dan action (tombol priview dan tombol delete), terus diatas tabel itu ada tombol buat qrcode yg ketika menekan tombol itu akan muncul pop up form untuk membuat qrcode yg terdiri dari inputan kolom no,nama qr,isi qr(mau itu berupa link atau text atau apapun itu), dan ada tombol priview dan tombol simpan, nah ketika disimpan itu akan tersimpan ke database datanya dan gambarnya jangan disimpan karna yg merendernya dari website.
