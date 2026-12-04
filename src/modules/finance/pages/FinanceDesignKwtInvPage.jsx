@@ -5,6 +5,7 @@ import { Icon } from '@ui/Icon';
 import { requirePagePermission } from '@security/rbac-guard';
 import { getActivePrintTemplateAction } from '@modules/finance/actions/template-layout.action';
 import { TemplateCanvasEditor } from '@modules/finance/components/TemplateCanvasEditor';
+import { listQrDesignTemplates } from '@modules/qrcode/services/qrcode.service';
 
 export default async function FinanceDesignKwtInvPage() {
   const guard = await requirePagePermission({
@@ -21,7 +22,10 @@ export default async function FinanceDesignKwtInvPage() {
     );
   }
 
-  const savedTemplate = await getActivePrintTemplateAction('kwitansi');
+  const [savedTemplate, qrDesignTemplates] = await Promise.all([
+    getActivePrintTemplateAction('kwitansi'),
+    listQrDesignTemplates(),
+  ]);
 
   return (
     <div className="space-y-4">
@@ -40,7 +44,10 @@ export default async function FinanceDesignKwtInvPage() {
         </Link>
       </div>
 
-      <TemplateCanvasEditor initialTemplate={savedTemplate} />
+      <TemplateCanvasEditor
+        initialTemplate={savedTemplate}
+        qrDesignTemplates={qrDesignTemplates}
+      />
     </div>
   );
 }

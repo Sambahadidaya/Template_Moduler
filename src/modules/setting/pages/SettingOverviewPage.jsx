@@ -1,6 +1,7 @@
 import { Card } from '@ui/Card';
 import { getSerializableBrandProps } from '@core/branding/brand.config';
 import { getActiveModuleIds } from '@core/modules/registry';
+import { getAllModuleManifests } from '@core/modules/module-loader';
 import { requirePagePermission } from '@security/rbac-guard';
 import { listAdminsWithAcl } from '@modules/setting/services/rbac-matrix.service';
 import { SettingHubView } from '@modules/setting/views/SettingHubView';
@@ -21,11 +22,13 @@ export default async function SettingOverviewPage() {
     );
   }
 
+  const allManifests = getAllModuleManifests();
+  const activeModules = getActiveModuleIds();
   const admins = await listAdminsWithAcl();
   const superadminCount = admins.filter((a) => a.is_superadmin).length;
 
   let templateCount = 0;
-  const auditCountsByModule = { finance: 0, accounting: 0, form: 0, setting: 0 };
+  const auditCountsByModule = Object.fromEntries(allManifests.map((m) => [m.id, 0]));
 
   try {
     const supabaseAdmin = createSupabaseAdminClient();
@@ -46,6 +49,13 @@ export default async function SettingOverviewPage() {
     // Biarkan bernilai 0 bila tabel belum berisi data
   }
 
+  const moduleStats = allManifests.map((manifest) => ({
+    id: manifest.id,
+    label: manifest.name || manifest.id,
+    auditCount: Number(auditCountsByModule[manifest.id] || 0),
+    routeCount: Array.isArray(manifest.routes) ? manifest.routes.length : 0,
+  }));
+
   return (
     <div className="space-y-5">
       <div>
@@ -57,11 +67,12 @@ export default async function SettingOverviewPage() {
 
       <SettingHubView
         brand={getSerializableBrandProps()}
-        activeModules={getActiveModuleIds()}
+        activeModules={activeModules}
+        totalModules={allManifests.length}
+        moduleStats={moduleStats}
         adminCount={admins.length}
         superadminCount={superadminCount}
         templateCount={templateCount}
-        auditCountsByModule={auditCountsByModule}
       />
     </div>
   );

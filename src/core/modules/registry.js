@@ -21,6 +21,12 @@ export const MODULE_REGISTRY = {
     enabled: true,
     locked: false,
   },
+  qrcode: {
+    id: 'qrcode',
+    basePath: '/qrcode',
+    enabled: true,
+    locked: false,
+  },
   setting: {
     id: 'setting',
     basePath: '/setting',

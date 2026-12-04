@@ -1,7 +1,6 @@
 'use client';
 
 import { useState } from 'react';
-import { useRouter } from 'next/navigation';
 import { Icon } from '@ui/Icon';
 import { Badge } from '@ui/Badge';
 import { Button } from '@ui/Button';
@@ -16,7 +15,6 @@ export function AppTopbar({
   admin,
   brand,
 }) {
-  const router = useRouter();
   const { isDark, toggleTheme } = useThemeTokens();
   const [loggingOut, setLoggingOut] = useState(false);
 
@@ -25,8 +23,8 @@ export function AppTopbar({
     try {
       await resetLocalDatabaseOnLogout();
       await logoutAction();
-      router.replace('/login');
-      router.refresh();
+      // Hard navigation agar Next.js Client Router Cache & memori DOM terhapus total (anti tombol Back)
+      window.location.replace('/login');
     } finally {
       setLoggingOut(false);
     }

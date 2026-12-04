@@ -30,21 +30,72 @@ function applySecurityHeaders(response) {
 }
 
 /**
+ * Mencegah browser menyimpan halaman terproteksi ke dalam BFCache (Back-Forward Cache)
+ * maupun HTTP Disk Cache (OWASP Session Management & RFC 9111).
+ */
+function applyNoStoreHeaders(response) {
+  response.headers.set(
+    'Cache-Control',
+    'private, no-store, no-cache, must-revalidate, max-age=0'
+  );
+  response.headers.set('Pragma', 'no-cache');
+  response.headers.set('Expires', '0');
+  response.headers.set('Vary', 'Cookie');
+  return response;
+}
+
+/**
+ * Menghapus sisa cookie sesi Supabase yang sudah kedaluwarsa/tidak valid
+ * agar tidak memicu state inkonsisten saat navigasi balik browser.
+ */
+function clearExpiredAuthCookies(request, response) {
+  const allCookies = request.cookies.getAll();
+  for (const cookie of allCookies) {
+    if (cookie.name.startsWith('sb-')) {
+      response.cookies.set(cookie.name, '', {
+        path: '/',
+        maxAge: 0,
+        httpOnly: true,
+        sameSite: 'lax',
+        secure: process.env.NODE_ENV === 'production',
+      });
+    }
+  }
+  return response;
+}
+
+function resolveSafeNextPath(rawNext) {
+  if (typeof rawNext !== 'string') return '/';
+  const trimmed = rawNext.trim();
+  if (
+    !trimmed.startsWith('/') ||
+    trimmed.startsWith('//') ||
+    trimmed.includes('://') ||
+    trimmed.startsWith('/login')
+  ) {
+    return '/';
+  }
+  return trimmed;
+}
+
+/**
  * Next.js 16 Proxy (Pengganti resmi middleware.js):
  * 1. Menyuntikkan Security Headers (CSP, HSTS, X-Frame-Options, nosniff)
  * 2. Mengecek status aktif modul pada src/core/modules/registry.js
  * 3. Memvalidasi sesi cookie HttpOnly untuk seluruh rute (dashboard)
- * 4. Mendelegasikan pemeriksaan RBAC halaman mendalam ke layout.jsx & Server Actions
+ * 4. Memaksa Cache-Control: no-store pada rute privat agar tombol Back tidak membuka halaman dari BFCache
+ * 5. Mendelegasikan pemeriksaan RBAC halaman mendalam ke layout.jsx & Server Actions
  */
 export async function proxy(request) {
-  const { pathname } = request.nextUrl;
+  const { pathname, search } = request.nextUrl;
 
   if (!isRouteAllowedByRegistry(pathname)) {
     const blockedUrl = new URL('/', request.url);
-    return applySecurityHeaders(NextResponse.redirect(blockedUrl));
+    return applyNoStoreHeaders(applySecurityHeaders(NextResponse.redirect(blockedUrl)));
   }
 
-  if (isPublicRoute(pathname)) {
+  const isLoginPath = pathname === '/login';
+  if (isPublicRoute(pathname) && !isLoginPath) {
     return applySecurityHeaders(NextResponse.next());
   }
 
@@ -79,13 +130,25 @@ export async function proxy(request) {
     data: { user },
   } = await supabase.auth.getUser();
 
-  if (!user) {
-    const loginUrl = new URL('/login', request.url);
-    loginUrl.searchParams.set('next', pathname);
-    return applySecurityHeaders(NextResponse.redirect(loginUrl));
+  if (isLoginPath) {
+    if (user) {
+      const safeNext = resolveSafeNextPath(request.nextUrl.searchParams.get('next'));
+      const targetUrl = new URL(safeNext, request.url);
+      return applyNoStoreHeaders(applySecurityHeaders(NextResponse.redirect(targetUrl)));
+    }
+    return applyNoStoreHeaders(applySecurityHeaders(response));
   }
 
-  return applySecurityHeaders(response);
+  if (!user) {
+    const loginUrl = new URL('/login', request.url);
+    const fullTarget = search ? `${pathname}${search}` : pathname;
+    loginUrl.searchParams.set('next', resolveSafeNextPath(fullTarget));
+    const redirectResponse = NextResponse.redirect(loginUrl);
+    clearExpiredAuthCookies(request, redirectResponse);
+    return applyNoStoreHeaders(applySecurityHeaders(redirectResponse));
+  }
+
+  return applyNoStoreHeaders(applySecurityHeaders(response));
 }
 
 export const config = {

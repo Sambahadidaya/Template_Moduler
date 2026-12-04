@@ -40,6 +40,7 @@ export const canvasElementSchema = z.object({
   sizeMm: z.number().int().min(14).max(90).optional(),
   qrMode: z.enum(['hmac', 'custom', 'dynamic']).optional().default('hmac'),
   qrContent: z.string().max(500).optional(),
+  qrTemplateId: uuidSchema.nullable().optional(),
   // Properti Barcode (Code128)
   barcodeMode: z.enum(['binding', 'custom']).optional().default('binding'),
   barcodeContent: z.string().max(120).optional(),

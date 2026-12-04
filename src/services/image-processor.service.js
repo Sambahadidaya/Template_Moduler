@@ -21,7 +21,10 @@ export async function hardenAndConvertToWebP(rawBuffer) {
       fit: 'inside',
       withoutEnlargement: true,
     })
-    .webp({ quality: SECURITY_CONFIG.upload.webpQuality })
+    .webp({
+      quality: SECURITY_CONFIG.upload.webpQuality,
+      alphaQuality: 100,
+    })
     .toBuffer();
 
   const digestSha256 = sha256Hex(webpBuffer);

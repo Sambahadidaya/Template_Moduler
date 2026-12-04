@@ -9,17 +9,25 @@ import { Icon } from '@ui/Icon';
 export function SettingHubView({
   brand,
   activeModules = [],
+  totalModules = 0,
+  moduleStats = [],
   adminCount = 0,
   superadminCount = 0,
   templateCount = 0,
-  auditCountsByModule = { finance: 0, accounting: 0, form: 0, setting: 0 },
 }) {
+  const resolvedTotalModules = totalModules || moduleStats.length || activeModules.length;
+  const chartLabels = moduleStats.map((m) => m.label);
+  const chartAuditData = moduleStats.map((m) => Number(m.auditCount || 0));
+  const chartRouteData = moduleStats.map((m) => Number(m.routeCount || 0));
+
   return (
     <div className="space-y-5">
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
         <Card>
           <p className="text-xs text-text-muted">Modul Aktif</p>
-          <p className="mt-1 text-xl font-semibold text-text-primary">{activeModules.length} / 4</p>
+          <p className="mt-1 text-xl font-semibold text-text-primary">
+            {activeModules.length} / {resolvedTotalModules}
+          </p>
           <div className="mt-2">
             <Badge variant="primary">Aktif</Badge>
           </div>
@@ -49,18 +57,13 @@ export function SettingHubView({
           <Chart
             type="bar"
             height={230}
-            labels={['Finance', 'Accounting', 'Form', 'Setting']}
+            labels={chartLabels}
             series={[
               {
                 label: 'Log Audit',
-                data: [
-                  Number(auditCountsByModule.finance || 0),
-                  Number(auditCountsByModule.accounting || 0),
-                  Number(auditCountsByModule.form || 0),
-                  Number(auditCountsByModule.setting || 0),
-                ],
+                data: chartAuditData,
               },
-              { label: 'Rute ACL', data: [5, 9, 3, 6] },
+              { label: 'Rute ACL', data: chartRouteData },
             ]}
           />
         </Card>

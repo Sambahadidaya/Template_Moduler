@@ -6,7 +6,7 @@ Dokumen ini menjelaskan standar penempatan halaman modul di **`webmoduler1`** ag
 
 ## 1. Latar Belakang & Tujuan Arsitektur
 
-Pada aplikasi Next.js App Router konvensional, logika halaman (*RBAC guard*, *data fetching*, penyusunan layout, dan pemanggilan komponen) sering menumpuk langsung di dalam `src/app/`. Ketika aplikasi berkembang menjadi *Master Template* multi-bisnis dengan banyak modul (`finance`, `accounting`, `form`, `setting`), pendekatan tersebut menimbulkan masalah:
+Pada aplikasi Next.js App Router konvensional, logika halaman (*RBAC guard*, *data fetching*, penyusunan layout, dan pemanggilan komponen) sering menumpuk langsung di dalam `src/app/`. Ketika aplikasi berkembang menjadi *Master Template* multi-bisnis dengan banyak modul (`finance`, `accounting`, `form`, `qrcode`, `setting`), pendekatan tersebut menimbulkan masalah:
 1. **Logika modul tersebar di dua tempat** (`src/app/` dan `src/modules/`), sehingga developer harus berpindah-pindah folder saat memelihara satu fitur.
 2. **Banyak import berulang di `src/app/`** ke berbagai service, komponen, dan guard.
 3. **Membingungkan saat modul tidak dipakai:** Jika sebuah bisnis tidak memerlukan modul tertentu, menghapus folder rute di `src/app/` terasa berisiko karena berisi kode implementasi utama, bukan sekadar penghubung rute.
@@ -125,6 +125,7 @@ Jika tim developer pada proyek turunan ingin pohon rute `src/app/` benar-benar b
    - Modul `finance` → hapus `src/app/(dashboard)/finance/`
    - Modul `accounting` → hapus `src/app/(dashboard)/accounting/`
    - Modul `form` → hapus `src/app/(dashboard)/form/` dan `src/app/(public)/f/`
+   - Modul `qrcode` → hapus `src/app/(dashboard)/qrcode/`
    - Modul `setting` → hapus `src/app/(dashboard)/setting/`
 3. Karena `src/app/` hanya berisi *thin wrapper* 1 baris, penghapusan folder rute di `src/app/` **tidak akan memutus dependensi silang antar-service** (misalnya service COA di `src/modules/accounting/services/` tetap utuh bila masih dibutuhkan internal), sekaligus membuat struktur rute aktif di `src/app/` sangat jelas bagi developer baru.
 

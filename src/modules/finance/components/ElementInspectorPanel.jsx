@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { Card } from '@ui/Card';
 import { Input } from '@ui/Input';
 import { Select } from '@ui/Select';
@@ -53,6 +54,7 @@ export function ElementInspectorPanel({
   onBgOverlayDimChange,
   onOpenBackgroundModal,
   onClearBackground,
+  qrDesignTemplates = [],
 }) {
   const isTextLike =
     selectedElement?.type === 'text' || selectedElement?.type === 'binding';
@@ -542,6 +544,32 @@ export function ElementInspectorPanel({
                     />
                   </div>
                 )}
+
+                <Select
+                  label="Template Gaya QR Code"
+                  value={selectedElement.qrTemplateId || ''}
+                  options={[
+                    { value: '', label: 'Standar Hitam-Putih (Bawaan)' },
+                    ...qrDesignTemplates
+                      .filter((tpl) => tpl.id)
+                      .map((tpl) => ({
+                        value: tpl.id,
+                        label: tpl.is_default ? `${tpl.name} (Default)` : tpl.name,
+                      })),
+                  ]}
+                  onChange={(e) =>
+                    onUpdateElement(selectedElement.id, {
+                      qrTemplateId: e.target.value || null,
+                    })
+                  }
+                />
+
+                <div className="flex items-center justify-between text-[11px] text-text-muted">
+                  <span>Gaya template diambil dari modul Desain QR Code.</span>
+                  <Link href="/qrcode/design" className="text-accent underline hover:opacity-80">
+                    Kelola Gaya QR
+                  </Link>
+                </div>
 
                 <Input
                   label="Ukuran QR (mm)"

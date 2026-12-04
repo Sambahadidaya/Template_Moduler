@@ -2,7 +2,12 @@ import sharp from 'sharp';
 import { PDFDocument, StandardFonts, rgb } from 'pdf-lib';
 import { getThemePalette } from '@core/theme/theme';
 import { encodeCode128B } from '@/lib/barcode-code128';
-import { generateCustomQr, generateSignedDocumentQr } from './qr-generator.service';
+import {
+  generateCustomQr,
+  generateSignedDocumentQr,
+  renderStyledQrPngBuffer,
+} from './qr-generator.service';
+import { getQrDesignTemplateById } from '@modules/qrcode/services/qrcode.service';
 import { attachPdfNetworkSandbox } from '@security/pdf-sandbox';
 import { sanitizeSafeHtml } from '@security/sanitizer';
 import { createSupabaseAdminClient } from '@/supabase/admin';
@@ -240,16 +245,43 @@ export async function generateCanvasDocumentPdf({
       const qrSizePt = Math.max(36, Math.min(255, Number(el.sizeMm || 28) * MM_TO_PT));
       const qrMode = el.qrMode || 'hmac';
       let targetQrImage = qrImage;
+      let qrContentText = qrResult.qrText;
 
       if (qrMode === 'custom') {
-        const customQr = await generateCustomQr(el.qrContent || bindings.document_number || 'DOC');
-        targetQrImage = await pdfDoc.embedPng(customQr.pngBuffer);
+        qrContentText = el.qrContent || bindings.document_number || 'DOC';
       } else if (qrMode === 'dynamic') {
         const dynRaw = el.qrContent
           ? resolvePlaceholders(el.qrContent, bindings)
           : String(bindings[el.bindingKey || 'document_number'] ?? '');
-        const dynQr = await generateCustomQr(dynRaw || bindings.document_number || 'DOC');
-        targetQrImage = await pdfDoc.embedPng(dynQr.pngBuffer);
+        qrContentText = dynRaw || bindings.document_number || 'DOC';
+      }
+
+      const qrStyleTemplate = el.qrTemplateId
+        ? await getQrDesignTemplateById(el.qrTemplateId)
+        : null;
+
+      if (qrStyleTemplate) {
+        try {
+          const styledQr = await renderStyledQrPngBuffer({
+            content: qrContentText,
+            designTemplate: qrStyleTemplate,
+            bindings: {
+              qr_name: bindings.document_number || bindings.payer_or_payee || 'Dokumen',
+              qr_code_no: bindings.transaction_number || '1',
+              created_date: bindings.verified_at || '',
+            },
+          });
+          targetQrImage = await pdfDoc.embedPng(styledQr.pngBuffer);
+        } catch {
+          // Fallback ke QR standar bila gagal merasterisasi template kustom
+          if (qrMode !== 'hmac') {
+            const fallbackQr = await generateCustomQr(qrContentText);
+            targetQrImage = await pdfDoc.embedPng(fallbackQr.pngBuffer);
+          }
+        }
+      } else if (qrMode !== 'hmac') {
+        const customQr = await generateCustomQr(qrContentText);
+        targetQrImage = await pdfDoc.embedPng(customQr.pngBuffer);
       }
 
       page.drawImage(targetQrImage, {

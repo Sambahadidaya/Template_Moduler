@@ -1,6 +1,6 @@
 # Matriks Kebijakan Row Level Security (RLS) Supabase
 
-Seluruh tabel pada `src/supabase/migrations/` (`001` sampai `013`) **WAJIB** mengaktifkan `ALTER TABLE <nama_tabel> ENABLE ROW LEVEL SECURITY;` dan menerapkan prinsip **Default Deny**.
+Seluruh tabel pada `src/supabase/migrations/` (`001` sampai `016`) **WAJIB** mengaktifkan `ALTER TABLE <nama_tabel> ENABLE ROW LEVEL SECURITY;` dan menerapkan prinsip **Default Deny**.
 
 ## 1. Fungsi Helper RBAC di PostgreSQL
 Fungsi `is_active_admin()` dan `has_page_access(p_module, p_page, p_action)` pada `004_strict_rls_policies.sql` memeriksa `auth.uid()` terhadap tabel `admins` dan `admin_page_acl` (Superadmin otomatis lolos).
@@ -24,4 +24,6 @@ Fungsi `is_active_admin()` dan `has_page_access(p_module, p_page, p_action)` pad
 | `sequence_configs` | Deny | `SELECT` sesuai ACL `/setting/sequences` | Controlled RPC | Reset & custom sequence dieksekusi lewat RPC `reset_sequence_counter` / `reset_all_sequences`. |
 | `print_templates` | Deny | `SELECT` (ACL `/finance/documents`); CRUD hanya ACL `/setting/template-designer` | Full | Termasuk `bg_opacity`, `bg_overlay_dim`, dan properti font. |
 | `notification_settings` & `notification_logs` | Deny | `SELECT`/`WRITE` sesuai ACL `/setting/notifications` | Full | Konfigurasi email Gmail Admin & log pengiriman webhook GAS. |
-| `mv_*` & `mv_refresh_log` | Deny | `SELECT` sesuai ACL modul; `REFRESH` via RPC `refresh_dashboard_mv_concurrently` + cooldown | Full | Mencegah DoS refresh Materialized View. |
+| `qr_codes` | Deny | CRUD untuk admin aktif (`is_active_admin()`) + penegakan granular ACL (`read`/`write`/`delete`) di Page & Server Action `/qrcode/create` | Full | Hanya menyimpan metadata teks (`qr_code_no` bertipe `SMALLINT`/INT2, `qr_name`, `qr_content`) tanpa file gambar QR; hapus permanen tercatat di `audit_logs`. |
+| `qr_design_templates` | Deny | CRUD untuk admin aktif (`is_active_admin()`) + penegakan granular ACL (`read`/`write`/`edit`/`delete`) di `/qrcode/design`; `SELECT` dipakai juga di `/finance/design-kwt-inv` | Full | Menyimpan multi-template desain QR (logo tengah di-hardening via `file-type` + `sharp` ke WebP murni). |
+| `mv_*` & `mv_refresh_log` | Deny | `SELECT` sesuai ACL modul (termasuk `mv_qrcode_dashboard`); `REFRESH` via RPC `refresh_dashboard_mv_concurrently` + cooldown | Full | Mencegah DoS refresh Materialized View. |

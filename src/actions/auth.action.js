@@ -1,5 +1,6 @@
 'use server';
 
+import { cookies } from 'next/headers';
 import { loginCredentialsSchema } from '@/schemas/common.schema';
 import { enforceRateLimit } from '@security/rate-limiter';
 import { writeAuditLog } from '@security/audit-logger';
@@ -142,5 +143,54 @@ export async function logoutAction() {
     // Abaikan apabila sesi sudah kedaluwarsa
   }
 
+  try {
+    const cookieStore = await cookies();
+    for (const cookie of cookieStore.getAll()) {
+      if (cookie.name.startsWith('sb-')) {
+        cookieStore.set(cookie.name, '', {
+          path: '/',
+          maxAge: 0,
+          httpOnly: true,
+          sameSite: 'lax',
+          secure: process.env.NODE_ENV === 'production',
+        });
+      }
+    }
+  } catch {
+    // Abaikan jika cookie store tidak dapat dimodifikasi
+  }
+
   return { ok: true };
+}
+
+/**
+ * Server Action ringan untuk verifikasi keabsahan sesi aktif secara real-time
+ * (digunakan oleh SessionGuard saat BFCache pageshow / popstate / tab aktif kembali).
+ */
+export async function verifySessionAction() {
+  try {
+    const supabase = await createSupabaseServerClient();
+    const {
+      data: { user },
+      error,
+    } = await supabase.auth.getUser();
+
+    if (error || !user) {
+      return { authenticated: false };
+    }
+
+    const { data: adminRow } = await supabase
+      .from('admins')
+      .select('is_active')
+      .eq('id', user.id)
+      .maybeSingle();
+
+    if (adminRow && adminRow.is_active === false) {
+      return { authenticated: false };
+    }
+
+    return { authenticated: true };
+  } catch {
+    return { authenticated: false };
+  }
 }

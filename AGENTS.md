@@ -185,6 +185,11 @@ src/app/
     │   ├── builder/[id]/page.jsx # Thin wrapper -> @modules/form/pages/FormBuilderPage
     │   ├── responses/[id]/page.jsx # Thin wrapper -> @modules/form/pages/FormResponsesPage
     │   └── theme/page.jsx       # Thin wrapper -> @modules/form/pages/FormThemePage
+    ├── qrcode/
+    │   ├── loading.jsx          # Skeleton loading segmen qrcode
+    │   ├── page.jsx             # Thin wrapper -> @modules/qrcode/pages/QrcodeDashboardPage
+    │   ├── create/page.jsx      # Thin wrapper -> @modules/qrcode/pages/QrcodeCreatePage
+    │   └── design/page.jsx      # Thin wrapper -> @modules/qrcode/pages/QrcodeDesignPage
     └── setting/
         ├── loading.jsx          # Skeleton loading segmen setting
         ├── page.jsx             # Thin wrapper -> @modules/setting/pages/SettingOverviewPage
@@ -196,7 +201,7 @@ src/app/
         └── notifications/page.jsx # Thin wrapper -> @modules/setting/pages/SettingNotificationsPage
 ```
 
-### 2.4 Empat Modul Bisnis Terisolasi (`src/modules/`)
+### 2.4 Lima Modul Bisnis Terisolasi (`src/modules/`)
 
 ```text
 src/modules/
@@ -291,6 +296,29 @@ src/modules/
 │   │   ├── PaymentProofUploader.jsx
 │   │   └── PublicFormRenderer.jsx
 │   └── views/FormBuilderView.jsx
+├── qrcode/
+│   ├── manifest.js
+│   ├── pages/
+│   │   ├── QrcodeDashboardPage.jsx
+│   │   ├── QrcodeCreatePage.jsx
+│   │   └── QrcodeDesignPage.jsx
+│   ├── actions/
+│   │   ├── qrcode.action.js
+│   │   └── qrcode-design.action.js
+│   ├── services/
+│   │   ├── qrcode.service.js
+│   │   ├── qr-renderer.service.js
+│   │   └── qr-export-client.js
+│   ├── schemas/qrcode.schema.js
+│   └── components/
+│       ├── StyledQrCanvas.jsx
+│       ├── QrDownloadDropdown.jsx
+│       ├── QrLogoCropperModal.jsx
+│       ├── QrcodeCreateModal.jsx
+│       ├── QrcodePreviewModal.jsx
+│       ├── QrcodeHistoryWorkspace.jsx
+│       ├── QrcodeDesignInspectorPanel.jsx
+│       └── QrcodeDesignerWorkspace.jsx
 └── setting/
     ├── manifest.js
     ├── pages/
@@ -384,7 +412,10 @@ src/
 │       ├── 010_sequence_counters.sql
 │       ├── 011_template_opacity_and_audit_purge.sql
 │       ├── 012_notification_settings.sql
-│       └── 013_payment_methods_and_form_enhancements.sql
+│       ├── 013_payment_methods_and_form_enhancements.sql
+│       ├── 014_form_types_and_designer_migration.sql
+│       ├── 015_admin_role_name_and_granular_rbac.sql
+│       └── 016_qrcode_module.sql
 └── security/
     ├── rate-limiter.js, rbac-guard.js, sanitizer.js, encryption.js
     └── file-validator.js, csp-headers.js, pdf-sandbox.js, audit-logger.js
@@ -427,7 +458,7 @@ src/
 
 ---
 
-## 2. Aturan Domain Bisnis (Finance, Accounting, Form, Setting)
+## 2. Aturan Domain Bisnis (Finance, Accounting, Form, QR Code, Setting)
 
 1. **Integritas Alur Form Publik -> Finance -> Accounting:**
    - Pengiriman dari rute publik `src/app/(public)/f/[slug]/page.jsx` **WAJIB** disimpan dengan status awal `pending` dan **TIDAK BOLEH** langsung mengubah saldo kas atau jurnal.
@@ -444,6 +475,9 @@ src/
 4. **Offline-First Sync:**
    - Mutasi data di klien ditulis ke WatermelonDB lebih dulu lalu disinkronkan melalui `src/db/sync-engine.js` -> `src/actions/sync.action.js`.
    - Konflik data pada transaksi `valid` atau jurnal terposting selalu mengikuti aturan **Server-Wins**.
+5. **Modul QR Code (`qrcode`) & Integrasi KWT-INV:**
+   - Riwayat QR (`qr_codes`) **HANYA menyimpan data teks** (`qr_code_no` bertipe `SMALLINT`/`INT2`, `qr_name`, `qr_content`, `created_at`) — **DILARANG** menyimpan file gambar QR ke database/storage karena seluruh QR dirender dinamis di sisi web (`qr-renderer.service.js`).
+   - Multi-template desain QR (`qr_design_templates`) mendukung > 1 preset (warna, style modul, logo tengah ter-crop & hardened WebP via `sharp`, kepadatan ECC, bentuk/radius border, teks statis/dinamis + tipografi), unduh multi-format (`png` default, `svg`, `jpeg`, `jpg` via dropdown `<ul><li>`), dan dapat digunakan langsung pada elemen QR di `/finance/design-kwt-inv` serta cetak PDF Kwitansi/Invoice.
 
 ---
 

@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Icon } from '@ui/Icon';
 import { AppTopbar } from './AppTopbar';
+import { SessionGuard } from './SessionGuard';
 import { SocialFooterIcons } from './SocialFooterIcons';
 import { OfflineBanner } from '@/components/feedback/OfflineBanner';
 import { cn } from '@/lib/cn';
@@ -351,6 +352,7 @@ export function DashboardChromeShell({
 
   return (
     <div className="flex h-dvh w-full overflow-hidden bg-canvas text-text-primary">
+      <SessionGuard />
       <AppSidebar
         isOpen={isSidebarOpen}
         onCloseMobile={() => setIsSidebarOpen(false)}

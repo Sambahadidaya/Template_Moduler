@@ -1,7 +1,7 @@
 'use client';
 
-import { useState } from 'react';
-import { useRouter } from 'next/navigation';
+import { Suspense, useState } from 'react';
+import { useSearchParams } from 'next/navigation';
 import { Card } from '@ui/Card';
 import { Input } from '@ui/Input';
 import { Button } from '@ui/Button';
@@ -9,12 +9,26 @@ import { Icon } from '@ui/Icon';
 import { loginCredentialsSchema } from '@/schemas/common.schema';
 import { loginWithCredentialsAction } from '@/actions/auth.action';
 
+function resolveSafeNextPath(rawNext) {
+  if (typeof rawNext !== 'string') return '/';
+  const trimmed = rawNext.trim();
+  if (
+    !trimmed.startsWith('/') ||
+    trimmed.startsWith('//') ||
+    trimmed.includes('://') ||
+    trimmed.startsWith('/login')
+  ) {
+    return '/';
+  }
+  return trimmed;
+}
+
 /**
  * Halaman Login CMS Admin dengan Tombol Switch untuk berpindah antara
  * input Email <-> input Username (data tetap terautentikasi ke Supabase Auth).
  */
-export default function AdminLoginPage() {
-  const router = useRouter();
+function AdminLoginForm() {
+  const searchParams = useSearchParams();
   const [identifierType, setIdentifierType] = useState('email'); // 'email' | 'username'
   const [identifier, setIdentifier] = useState('');
   const [password, setPassword] = useState('');
@@ -49,8 +63,8 @@ export default function AdminLoginPage() {
         setErrorMsg(res.error || 'Kredensial masuk tidak valid.');
         return;
       }
-      router.replace('/');
-      router.refresh();
+      const safeNext = resolveSafeNextPath(searchParams.get('next'));
+      window.location.replace(safeNext);
     } finally {
       setLoading(false);
     }
@@ -154,5 +168,22 @@ export default function AdminLoginPage() {
         </Button>
       </form>
     </Card>
+  );
+}
+
+export default function AdminLoginPage() {
+  return (
+    <Suspense
+      fallback={
+        <Card
+          title="Masuk ke Panel Administrasi"
+          subtitle="Memuat formulir autentikasi..."
+        >
+          <div className="h-48 animate-pulse rounded-md bg-surface-muted" />
+        </Card>
+      }
+    >
+      <AdminLoginForm />
+    </Suspense>
   );
 }

@@ -1,5 +1,7 @@
 import QRCode from 'qrcode';
+import sharp from 'sharp';
 import { signDocumentPayload } from '@security/encryption';
+import { buildStyledQrSvg } from '@modules/qrcode/services/qr-renderer.service';
 
 /**
  * Membuat QR Code bertanda tangan HMAC-SHA256 untuk Kwitansi & Invoice.
@@ -55,5 +57,30 @@ export async function generateCustomQr(rawContent) {
     qrText: safeText,
     pngBuffer,
     dataUrl,
+  };
+}
+
+/**
+ * Merender QR Code bergaya (menggunakan template dari modul QR Code) ke PNG Buffer
+ * melalui SVG -> sharp untuk disematkan pada PDF Kwitansi & Invoice.
+ */
+export async function renderStyledQrPngBuffer({
+  content,
+  designTemplate,
+  bindings = {},
+}) {
+  const { svgString } = buildStyledQrSvg({
+    content,
+    design: designTemplate,
+    bindings,
+  });
+
+  const pngBuffer = await sharp(Buffer.from(svgString, 'utf-8'))
+    .png()
+    .toBuffer();
+
+  return {
+    pngBuffer,
+    dataUrl: `data:image/png;base64,${pngBuffer.toString('base64')}`,
   };
 }

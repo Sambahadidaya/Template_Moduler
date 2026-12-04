@@ -20,6 +20,7 @@ import {
 } from '../services/canvas-serializer';
 import { useCanvasDragDrop } from '../hooks/useCanvasDragDrop';
 import { ElementInspectorPanel } from './ElementInspectorPanel';
+import { StyledQrCanvas } from '@modules/qrcode/components/StyledQrCanvas';
 import {
   previewPrintTemplatePdfAction,
   savePrintTemplateAction,
@@ -123,7 +124,10 @@ function resolveQrBadgeLabel(el) {
   return 'QR HMAC';
 }
 
-export function TemplateCanvasEditor({ initialTemplate = DEFAULT_RECEIPT_TEMPLATE }) {
+export function TemplateCanvasEditor({
+  initialTemplate = DEFAULT_RECEIPT_TEMPLATE,
+  qrDesignTemplates = [],
+}) {
   const [templateName, setTemplateName] = useState(initialTemplate.name);
   const [templateType, setTemplateType] = useState(initialTemplate.template_type);
   const [paperSize, setPaperSize] = useState({
@@ -434,6 +438,41 @@ export function TemplateCanvasEditor({ initialTemplate = DEFAULT_RECEIPT_TEMPLAT
   const renderElementContent = (el, isPreviewMode = false) => {
     if (el.type === 'qr') {
       const boxPx = Math.round((el.sizeMm || 30) * PX_PER_MM);
+      const matchedQrTemplate = el.qrTemplateId
+        ? qrDesignTemplates.find((tpl) => tpl.id === el.qrTemplateId)
+        : null;
+
+      if (matchedQrTemplate) {
+        const previewContent =
+          el.qrMode === 'custom'
+            ? el.qrContent || SAMPLE_PREVIEW_BINDINGS.document_number
+            : el.qrMode === 'dynamic'
+              ? resolveTemplatePlaceholders(
+                  el.qrContent || '{{document_number}}',
+                  SAMPLE_PREVIEW_BINDINGS
+                )
+              : SAMPLE_PREVIEW_BINDINGS.document_number;
+
+        return (
+          <div
+            style={{ width: `${boxPx}px`, height: `${boxPx}px` }}
+            className="flex items-center justify-center overflow-hidden"
+          >
+            <StyledQrCanvas
+              content={previewContent || 'KWT-CONTOH-000001'}
+              design={matchedQrTemplate}
+              bindings={{
+                qr_name: SAMPLE_PREVIEW_BINDINGS.document_number,
+                qr_code_no: '1',
+                created_date: SAMPLE_PREVIEW_BINDINGS.verified_at,
+              }}
+              maxSizePx={boxPx}
+              alt={`Pratinjau QR ${matchedQrTemplate.name}`}
+            />
+          </div>
+        );
+      }
+
       return (
         <div
           style={{ width: `${boxPx}px`, height: `${boxPx}px` }}
@@ -638,6 +677,7 @@ export function TemplateCanvasEditor({ initialTemplate = DEFAULT_RECEIPT_TEMPLAT
               onBgOverlayDimChange={setBgOverlayDim}
               onOpenBackgroundModal={() => setBgModalOpen(true)}
               onClearBackground={handleClearBackground}
+              qrDesignTemplates={qrDesignTemplates}
             />
           </div>
         </div>
