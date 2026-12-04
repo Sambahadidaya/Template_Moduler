@@ -1,4 +1,4 @@
-import DOMPurify from 'isomorphic-dompurify';
+import { sanitizeMarkdownInput } from '@security/sanitizer';
 import { createSupabaseAdminClient } from '@/supabase/admin';
 
 /**
@@ -293,14 +293,10 @@ export function guardAndSanitizeAiOutput(rawOutput = '', settings = {}) {
   }
 
   // Sanitasi script/HTML berbahaya sembari mempertahankan teks Markdown bersih
-  const cleaned = DOMPurify.sanitize(text, {
-    ALLOWED_TAGS: [],
-    ALLOWED_ATTR: [],
-    KEEP_CONTENT: true,
-  });
+  const cleaned = sanitizeMarkdownInput(text);
 
   return {
-    text: cleaned.trim() || text,
+    text: cleaned || text,
     redactionFlags,
   };
 }
