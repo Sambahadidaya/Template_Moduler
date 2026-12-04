@@ -27,6 +27,12 @@ export const MODULE_REGISTRY = {
     enabled: true,
     locked: false,
   },
+  ai: {
+    id: 'ai',
+    basePath: '/ai',
+    enabled: true,
+    locked: false,
+  },
   setting: {
     id: 'setting',
     basePath: '/setting',

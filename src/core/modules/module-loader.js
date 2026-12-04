@@ -2,6 +2,7 @@ import { financeManifest } from '@modules/finance/manifest';
 import { accountingManifest } from '@modules/accounting/manifest';
 import { formManifest } from '@modules/form/manifest';
 import { qrcodeManifest } from '@modules/qrcode/manifest';
+import { aiManifest } from '@modules/ai/manifest';
 import { settingManifest } from '@modules/setting/manifest';
 import { isModuleEnabled } from './registry';
 
@@ -10,6 +11,7 @@ const ALL_MANIFESTS = [
   accountingManifest,
   formManifest,
   qrcodeManifest,
+  aiManifest,
   settingManifest,
 ].sort((a, b) => a.order - b.order);
 

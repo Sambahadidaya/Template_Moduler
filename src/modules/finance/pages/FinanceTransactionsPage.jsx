@@ -1,7 +1,9 @@
 import { Card } from '@ui/Card';
 import { requirePagePermission } from '@security/rbac-guard';
+import { isModuleEnabled } from '@core/modules/registry';
 import { listFinanceTransactions } from '@modules/finance/services/cashflow.service';
 import { getCoaAccounts } from '@modules/accounting/services/accounting.service';
+import { getAiSettings } from '@modules/ai/services/ai-config.service';
 import { TransactionsLedgerSection } from '@modules/finance/components/TransactionFormModal';
 
 export default async function FinanceTransactionsPage() {
@@ -19,9 +21,11 @@ export default async function FinanceTransactionsPage() {
     );
   }
 
-  const [transactions, coaAccounts] = await Promise.all([
+  const aiModuleActive = isModuleEnabled('ai');
+  const [transactions, coaAccounts, aiSettings] = await Promise.all([
     listFinanceTransactions(),
     getCoaAccounts(),
+    aiModuleActive ? getAiSettings() : Promise.resolve(null),
   ]);
 
   return (
@@ -35,6 +39,12 @@ export default async function FinanceTransactionsPage() {
       <TransactionsLedgerSection
         initialTransactions={transactions}
         coaAccounts={coaAccounts}
+        aiFinanceHelperEnabled={Boolean(
+          aiModuleActive && aiSettings?.route_finance_helper_enabled
+        )}
+        aiFinanceHelperAutoFill={Boolean(
+          aiModuleActive && aiSettings?.route_finance_helper_auto_fill
+        )}
       />
     </div>
   );

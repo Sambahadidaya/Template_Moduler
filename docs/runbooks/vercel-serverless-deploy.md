@@ -50,7 +50,8 @@ Jalankan seluruh file berikut secara berurutan pada **Supabase SQL Editor**:
 14. `src/supabase/migrations/014_form_types_and_designer_migration.sql` (Jenis Formulir Pembayaran/Biasa & Migrasi Desainer KWT-INV ke Modul Finance)
 15. `src/supabase/migrations/015_admin_role_name_and_granular_rbac.sql` (Nama Role Admin Dinamis & Granular RBAC `can_edit`/`can_delete`)
 16. `src/supabase/migrations/016_qrcode_module.sql` (Modul QR Code: tabel `qr_codes` dengan `SMALLINT`, multi-template `qr_design_templates`, RLS & `mv_qrcode_dashboard`)
-17. *(Disarankan untuk inisialisasi awal)*: `src/supabase/seeds/coa_standard.sql` untuk mengisi Bagan Akun (COA) standar (termasuk akun E-Wallet & Potongan/Diskon Pendapatan) serta seed awal Metode Pembayaran.
+17. `src/supabase/migrations/017_ai_assistant_module.sql` (Modul AI Assistant: `ai_settings`, `ai_providers`, `ai_api_keys` AES-256-GCM, `ai_faq_entries`, `ai_chat_sessions/messages`, `ai_usage_logs`, `ai_mcp_tokens` SHA-256, Strict RLS & `mv_ai_dashboard`)
+18. *(Disarankan untuk inisialisasi awal)*: `src/supabase/seeds/coa_standard.sql` untuk mengisi Bagan Akun (COA) standar (termasuk akun E-Wallet & Potongan/Diskon Pendapatan) serta seed awal Metode Pembayaran.
 
 ## 4. Checklist Pre-Deploy & Post-Deploy
 - [ ] Jalankan `npm run lint` dan `npm run build` tanpa error.

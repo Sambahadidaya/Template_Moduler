@@ -1,6 +1,6 @@
 # Matriks Kebijakan Row Level Security (RLS) Supabase
 
-Seluruh tabel pada `src/supabase/migrations/` (`001` sampai `016`) **WAJIB** mengaktifkan `ALTER TABLE <nama_tabel> ENABLE ROW LEVEL SECURITY;` dan menerapkan prinsip **Default Deny**.
+Seluruh tabel pada `src/supabase/migrations/` (`001` sampai `017`) **WAJIB** mengaktifkan `ALTER TABLE <nama_tabel> ENABLE ROW LEVEL SECURITY;` dan menerapkan prinsip **Default Deny**.
 
 ## 1. Fungsi Helper RBAC di PostgreSQL
 Fungsi `is_active_admin()` dan `has_page_access(p_module, p_page, p_action)` pada `004_strict_rls_policies.sql` memeriksa `auth.uid()` terhadap tabel `admins` dan `admin_page_acl` (Superadmin otomatis lolos).
@@ -26,4 +26,8 @@ Fungsi `is_active_admin()` dan `has_page_access(p_module, p_page, p_action)` pad
 | `notification_settings` & `notification_logs` | Deny | `SELECT`/`WRITE` sesuai ACL `/setting/notifications` | Full | Konfigurasi email Gmail Admin & log pengiriman webhook GAS. |
 | `qr_codes` | Deny | CRUD untuk admin aktif (`is_active_admin()`) + penegakan granular ACL (`read`/`write`/`delete`) di Page & Server Action `/qrcode/create` | Full | Hanya menyimpan metadata teks (`qr_code_no` bertipe `SMALLINT`/INT2, `qr_name`, `qr_content`) tanpa file gambar QR; hapus permanen tercatat di `audit_logs`. |
 | `qr_design_templates` | Deny | CRUD untuk admin aktif (`is_active_admin()`) + penegakan granular ACL (`read`/`write`/`edit`/`delete`) di `/qrcode/design`; `SELECT` dipakai juga di `/finance/design-kwt-inv` | Full | Menyimpan multi-template desain QR (logo tengah di-hardening via `file-type` + `sharp` ke WebP murni). |
-| `mv_*` & `mv_refresh_log` | Deny | `SELECT` sesuai ACL modul (termasuk `mv_qrcode_dashboard`); `REFRESH` via RPC `refresh_dashboard_mv_concurrently` + cooldown | Full | Mencegah DoS refresh Materialized View. |
+| `ai_settings`, `ai_providers`, `ai_api_keys`, `ai_faq_entries` | Deny | CRUD untuk admin aktif (`is_active_admin()`) + penegakan granular ACL `/ai/config` | Full | `ai_api_keys.encrypted_api_key` dienkripsi AES-256-GCM at-rest dan tidak pernah diekspos ke klien. |
+| `ai_chat_sessions` & `ai_chat_messages` | Deny | Hanya milik sendiri (`admin_id = auth.uid()`) atau Superadmin (`is_superadmin()`) | Full | Memastikan percakapan chat antar admin tetap privat. |
+| `ai_usage_logs` | Deny | `SELECT` & pembersihan retensi sesuai ACL `/ai/history` | Full | Mencatat telemetri lengkap (tokens, latency, processing_ms, status, security_flags). |
+| `ai_mcp_tokens` | Deny | Hanya milik sendiri (`admin_id = auth.uid()`) atau Superadmin (`is_superadmin()`) | Full | Hanya menyimpan `token_hash` (SHA-256); token plaintext tampil 1x saat pembuatan. |
+| `mv_*` & `mv_refresh_log` | Deny | `SELECT` sesuai ACL modul (termasuk `mv_qrcode_dashboard` & `mv_ai_dashboard`); `REFRESH` via RPC `refresh_dashboard_mv_concurrently` + cooldown | Full | Mencegah DoS refresh Materialized View. |

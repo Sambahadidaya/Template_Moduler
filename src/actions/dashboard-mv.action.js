@@ -15,6 +15,7 @@ const refreshRequestSchema = z.object({
     'mv_accounting_summary',
     'mv_form_analytics',
     'mv_qrcode_dashboard',
+    'mv_ai_dashboard',
   ]),
 });
 

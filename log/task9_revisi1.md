@@ -1,0 +1,1 @@
+pada modules ai tepatnya pada hystory itu saya ingin untuk membersihkan datanya itu jangan statis >90 tapi bisa dicostom juga dan ada pilihannya dan juga bisa menghapus kayak gini <90.

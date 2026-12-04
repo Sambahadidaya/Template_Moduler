@@ -8,7 +8,7 @@ const hexColorSchema = z
   .regex(/^#[0-9A-Fa-f]{6}$/, 'Format warna harus hex 6 karakter');
 
 export const pageAclItemSchema = z.object({
-  module_id: z.enum(['finance', 'accounting', 'form', 'qrcode', 'setting']),
+  module_id: z.enum(['finance', 'accounting', 'form', 'qrcode', 'ai', 'setting']),
   page_path: z.string().min(2).max(120).startsWith('/'),
   can_read: z.boolean().default(true),
   can_write: z.boolean().default(false),
@@ -57,6 +57,7 @@ export const moduleAndEntryConfigSchema = z.object({
   accounting_enabled: z.boolean().default(true),
   form_enabled: z.boolean().default(true),
   qrcode_enabled: z.boolean().default(true),
+  ai_enabled: z.boolean().default(true),
   auto_post_from_finance: z.boolean().default(true),
   entry_mode: z.enum(['double', 'triple', 'fourple']).default('double'),
 });

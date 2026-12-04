@@ -20,6 +20,7 @@ import {
   deleteFinanceTransactionAction,
   previewDeleteImpactAction,
 } from '../actions/delete-transaction.action';
+import { FinanceAiAssistBox } from '@modules/ai/components/FinanceAiAssistBox';
 
 export function TransactionFormModal({
   open,
@@ -27,6 +28,8 @@ export function TransactionFormModal({
   coaAccounts = [],
   submitting = false,
   onSubmitTransaction,
+  aiFinanceHelperEnabled = false,
+  aiFinanceHelperAutoFill = false,
 }) {
   const paymentCoas = coaAccounts.filter((c) => c.is_payment_method);
   const counterpartCoas = coaAccounts.filter((c) => !c.is_payment_method && c.account_type !== 'budget');
@@ -65,6 +68,26 @@ export function TransactionFormModal({
       description="Mendukung penyimpanan ke server maupun antrean offline WatermelonDB."
     >
       <form onSubmit={handleSubmit} className="space-y-3.5">
+        {aiFinanceHelperEnabled && (
+          <FinanceAiAssistBox
+            coaAccounts={coaAccounts}
+            defaultOpen={aiFinanceHelperAutoFill}
+            onApplyDraft={(draft) =>
+              setForm((prev) => ({
+                ...prev,
+                direction: draft.direction || prev.direction,
+                qty: String(draft.qty || 1),
+                unit_amount: String(draft.unit_amount ?? prev.unit_amount),
+                payment_coa_id: draft.payment_coa_id || prev.payment_coa_id,
+                counterpart_coa_id: draft.counterpart_coa_id || prev.counterpart_coa_id,
+                payer_or_payee: draft.payer_or_payee || prev.payer_or_payee,
+                reference_title: draft.reference_title || prev.reference_title,
+                notes: draft.notes || prev.notes,
+              }))
+            }
+          />
+        )}
+
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
           <Select
             label="Arah Kas"
@@ -166,6 +189,8 @@ export function TransactionFormModal({
 export function TransactionsLedgerSection({
   initialTransactions = [],
   coaAccounts = [],
+  aiFinanceHelperEnabled = false,
+  aiFinanceHelperAutoFill = false,
 }) {
   const [modalOpen, setModalOpen] = useState(false);
   const [proofModalTx, setProofModalTx] = useState(null);
@@ -377,6 +402,8 @@ export function TransactionsLedgerSection({
         coaAccounts={coaAccounts}
         submitting={submitting}
         onSubmitTransaction={recordTransaction}
+        aiFinanceHelperEnabled={aiFinanceHelperEnabled}
+        aiFinanceHelperAutoFill={aiFinanceHelperAutoFill}
       />
 
       <PaymentProofPreviewModal

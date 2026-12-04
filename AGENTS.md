@@ -83,6 +83,7 @@ webmoduler1/
 │   │   ├── adr-002-zero-next-public.md
 │   │   ├── adr-003-hard-delete-audited.md
 │   │   ├── adr-004-gas-external-webhooks.md
+│   │   ├── adr-005-ai-assistant-and-mcp.md
 │   │   ├── module-pages-pattern.md # Panduan pages/ per modul & thin wrapper src/app/
 │   │   └── erd-finance-accounting.md
 │   ├── security/
@@ -94,7 +95,8 @@ webmoduler1/
 │       ├── vercel-serverless-deploy.md # Deploy & urutan SQL 001-013 Vercel
 │       ├── multi-repo-upstream-sync.md # Clone ke repo produk terpisah
 │       ├── github-multi-business-guide.md # Panduan 2 remote Git (template upstream & bisnis origin)
-│       └── gas-gmail-setup.md   # Setup Google Sheets & Apps Script multi-webhook
+│       ├── gas-gmail-setup.md   # Setup Google Sheets & Apps Script multi-webhook
+│       └── ai-assistant-mcp-setup.md # Setup Multi-Provider AI, Failover, & Remote MCP
 ├── public/                      # Aset statis publik
 │   ├── icons/                   # Ikon PWA (192x192, 512x512, maskable)
 │   ├── sw.js                    # Service Worker hasil @serwist/next
@@ -145,6 +147,7 @@ src/app/
 ├── not-found.jsx                # Halaman 404 global
 ├── error.jsx                    # Error boundary global
 ├── api/
+│   ├── mcp/route.js             # Endpoint eksternal Remote MCP JSON-RPC 2.0 (ADR-005)
 │   └── webhooks/
 │       └── gas-recap/route.js   # Endpoint eksternal HMAC khusus Recap.gs (ADR-004)
 ├── offline/
@@ -190,6 +193,12 @@ src/app/
     │   ├── page.jsx             # Thin wrapper -> @modules/qrcode/pages/QrcodeDashboardPage
     │   ├── create/page.jsx      # Thin wrapper -> @modules/qrcode/pages/QrcodeCreatePage
     │   └── design/page.jsx      # Thin wrapper -> @modules/qrcode/pages/QrcodeDesignPage
+    ├── ai/
+    │   ├── loading.jsx          # Skeleton loading segmen ai
+    │   ├── page.jsx             # Thin wrapper -> @modules/ai/pages/AiDashboardPage
+    │   ├── chat/page.jsx        # Thin wrapper -> @modules/ai/pages/AiChatPage
+    │   ├── history/page.jsx     # Thin wrapper -> @modules/ai/pages/AiHistoryPage
+    │   └── config/page.jsx      # Thin wrapper -> @modules/ai/pages/AiConfigPage
     └── setting/
         ├── loading.jsx          # Skeleton loading segmen setting
         ├── page.jsx             # Thin wrapper -> @modules/setting/pages/SettingOverviewPage
@@ -319,6 +328,53 @@ src/modules/
 │       ├── QrcodeHistoryWorkspace.jsx
 │       ├── QrcodeDesignInspectorPanel.jsx
 │       └── QrcodeDesignerWorkspace.jsx
+├── ai/
+│   ├── manifest.js
+│   ├── pages/
+│   │   ├── AiDashboardPage.jsx
+│   │   ├── AiChatPage.jsx
+│   │   ├── AiHistoryPage.jsx
+│   │   └── AiConfigPage.jsx
+│   ├── actions/
+│   │   ├── ai-chat.action.js
+│   │   ├── ai-finance-helper.action.js
+│   │   ├── ai-config.action.js
+│   │   ├── ai-provider.action.js
+│   │   ├── ai-apikey.action.js
+│   │   ├── ai-faq.action.js
+│   │   ├── ai-mcp.action.js
+│   │   └── ai-history.action.js
+│   ├── security/
+│   │   └── ai-guard.js
+│   ├── engines/
+│   │   ├── ai-orchestrator.js
+│   │   ├── failover-router.js
+│   │   ├── data-query-resolver.js
+│   │   ├── faq-matcher.js
+│   │   └── providers/
+│   │       ├── openai.adapter.js
+│   │       ├── gemini.adapter.js
+│   │       └── compatible.adapter.js
+│   ├── services/
+│   │   ├── ai-dashboard.service.js
+│   │   ├── ai-config.service.js
+│   │   ├── ai-history.service.js
+│   │   └── mcp-server.service.js
+│   ├── schemas/ai.schema.js
+│   ├── components/
+│   │   ├── AiChatWorkspace.jsx
+│   │   ├── AiHistoryWorkspace.jsx
+│   │   ├── AiConfigSelectorGrid.jsx
+│   │   ├── FinanceAiAssistBox.jsx
+│   │   └── config-panels/
+│   │       ├── RouteConfigPanel.jsx
+│   │       ├── AiBehaviorConfigPanel.jsx
+│   │       ├── ProviderConfigPanel.jsx
+│   │       ├── ApiKeyConfigPanel.jsx
+│   │       ├── FaqDataConfigPanel.jsx
+│   │       ├── AdvancedConfigPanel.jsx
+│   │       └── McpConfigPanel.jsx
+│   └── views/AiConfigHubView.jsx
 └── setting/
     ├── manifest.js
     ├── pages/
@@ -415,7 +471,8 @@ src/
 │       ├── 013_payment_methods_and_form_enhancements.sql
 │       ├── 014_form_types_and_designer_migration.sql
 │       ├── 015_admin_role_name_and_granular_rbac.sql
-│       └── 016_qrcode_module.sql
+│       ├── 016_qrcode_module.sql
+│       └── 017_ai_assistant_module.sql
 └── security/
     ├── rate-limiter.js, rbac-guard.js, sanitizer.js, encryption.js
     └── file-validator.js, csp-headers.js, pdf-sandbox.js, audit-logger.js

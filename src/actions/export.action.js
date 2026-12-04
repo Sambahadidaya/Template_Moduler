@@ -33,7 +33,7 @@ const exportSectionSchema = z.object({
 const exportRequestSchema = z
   .object({
     format: z.enum(['pdf', 'xlsx']),
-    moduleId: z.enum(['finance', 'accounting', 'form', 'setting']),
+    moduleId: z.enum(['finance', 'accounting', 'form', 'qrcode', 'ai', 'setting']),
     pagePath: z.string().startsWith('/').max(120),
     title: z.string().min(2).max(120),
     subtitle: z.string().max(180).optional().default(''),

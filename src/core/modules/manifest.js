@@ -8,7 +8,7 @@ const routeItemSchema = z.object({
 });
 
 const moduleManifestSchema = z.object({
-  id: z.enum(['finance', 'accounting', 'form', 'qrcode', 'setting']),
+  id: z.enum(['finance', 'accounting', 'form', 'qrcode', 'ai', 'setting']),
   name: z.string().min(2).max(60),
   shortDescription: z.string().min(4).max(200),
   basePath: z.string().startsWith('/'),

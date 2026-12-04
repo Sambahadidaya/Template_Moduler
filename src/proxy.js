@@ -13,6 +13,8 @@ const PUBLIC_PATH_PREFIXES = [
   '/sw.js',
   '/robots.txt',
   '/api/webhooks/',
+  '/api/mcp',
+  '/.well-known/',
 ];
 
 function isPublicRoute(pathname) {
@@ -67,11 +69,12 @@ function clearExpiredAuthCookies(request, response) {
 function resolveSafeNextPath(rawNext) {
   if (typeof rawNext !== 'string') return '/';
   const trimmed = rawNext.trim();
+  const pathOnly = trimmed.split('?')[0] || '';
   if (
     !trimmed.startsWith('/') ||
     trimmed.startsWith('//') ||
-    trimmed.includes('://') ||
-    trimmed.startsWith('/login')
+    pathOnly.includes('://') ||
+    pathOnly.startsWith('/login')
   ) {
     return '/';
   }
