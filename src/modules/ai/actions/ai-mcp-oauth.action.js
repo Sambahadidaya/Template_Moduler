@@ -10,13 +10,13 @@ import {
 } from '../services/mcp-oauth.service';
 
 const oauthConsentSchema = z.object({
-  client_id: z.string().trim().min(1).max(200),
-  client_name: z.string().trim().max(100).optional().default('MCP Web Client'),
-  redirect_uri: z.string().trim().min(8).max(500),
-  state: z.string().trim().max(500).optional().default(''),
-  code_challenge: z.string().trim().max(200).optional().default(''),
+  client_id: z.string().trim().min(1).max(512),
+  client_name: z.string().trim().max(160).optional().default('MCP Web Client'),
+  redirect_uri: z.string().trim().min(8).max(2048),
+  state: z.string().trim().max(8192).optional().default(''),
+  code_challenge: z.string().trim().max(512).optional().default(''),
   code_challenge_method: z.string().trim().max(16).optional().default('S256'),
-  scope: z.string().trim().max(64).optional().default('mcp:read'),
+  scope: z.string().trim().max(512).optional().default('mcp:read'),
   allowed_tools: z.array(z.string().trim().min(2).max(64)).min(1).max(20),
 });
 
